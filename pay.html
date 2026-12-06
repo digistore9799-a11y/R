@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="fa" dir="rtl" class="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>پرداخت و ثبت رسید | دیجی استور</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+*{font-family:Vazirmatn,sans-serif;box-sizing:border-box}
+body{margin:0;color:#e8edf5;background:#07090e radial-gradient(circle at 85% 0,rgba(0,242,254,.08),transparent 40%),radial-gradient(circle at 0 100%,rgba(157,78,221,.09),transparent 45%) fixed}
+.card{background:rgba(16,22,36,.85);border:1px solid rgba(255,255,255,.09);border-radius:18px}
+.f{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:.75rem 1rem;color:#fff;outline:0}
+.f:focus{border-color:#00f2fe;box-shadow:0 0 0 3px rgba(0,242,254,.12)}
+select.f option{background:#0f1624}
+.b{border-radius:12px;padding:.7rem 1.2rem;font-weight:800;cursor:pointer;background:rgba(255,255,255,.08);color:#e8edf5;border:0}
+.bp{background:linear-gradient(135deg,#00f2fe,#4facfe);color:#04121a}.b:disabled{opacity:.5;cursor:wait}
+.bank{background:linear-gradient(135deg,#0e2a47,#3b1d6b);border:1px solid rgba(0,242,254,.3);border-radius:20px;padding:1.4rem;box-shadow:0 0 40px -10px rgba(0,242,254,.25)}
+.hidden{display:none!important}
+.drop{border:2px dashed rgba(255,255,255,.18);border-radius:16px;cursor:pointer;transition:.2s}.drop:hover{border-color:#00f2fe}
+.pill{padding:.2rem .7rem;border-radius:99px;font-size:.78rem;font-weight:700}
+.g{background:rgba(16,185,129,.15);color:#6ee7b7}.r{background:rgba(239,68,68,.15);color:#fca5a5}.a{background:rgba(245,158,11,.15);color:#fcd34d}
+</style>
+</head>
+<body>
+<div class="max-w-xl mx-auto p-4 sm:p-6">
+  <div class="flex items-center justify-between my-4">
+    <a href="index.html" class="font-black text-xl">دیجی استور</a>
+    <a href="products.html" class="text-xs text-slate-400 hover:text-cyan-300">← بازگشت به محصولات</a>
+  </div>
+
+  <div id="formView" class="space-y-4">
+    <div class="card p-5 space-y-4">
+      <h1 class="font-black text-lg">۱. اطلاعات سفارش</h1>
+      <div><label class="text-xs text-slate-400">محصول</label><select id="product" class="f mt-1.5"></select></div>
+      <div id="customBox" class="hidden"><label class="text-xs text-slate-400">عنوان سفارش</label><input id="custom" class="f mt-1.5" maxlength="100"></div>
+      <div class="grid sm:grid-cols-2 gap-3">
+        <div><label class="text-xs text-slate-400">نام و نام خانوادگی</label><input id="name" class="f mt-1.5" maxlength="70"></div>
+        <div><label class="text-xs text-slate-400">آیدی تلگرام</label><input id="tg" class="f mt-1.5" dir="ltr" placeholder="@username" maxlength="50"></div>
+      </div>
+      <div><label class="text-xs text-slate-400">مبلغ (تومان)</label><input id="amount" class="f mt-1.5" inputmode="numeric" placeholder="مثلاً 150000"></div>
+    </div>
+
+    <div class="card p-5">
+      <h2 class="font-black text-lg mb-3">۲. واریز به کارت</h2>
+      <div class="bank">
+        <div class="text-xs text-cyan-200/80" id="bankName">کارت به کارت</div>
+        <div id="cardNo" dir="ltr" class="text-2xl sm:text-3xl font-black tracking-widest my-4 text-center">—</div>
+        <div class="flex items-center justify-between text-sm"><span id="owner" class="text-slate-200"></span><button id="copy" class="b !py-1.5 !px-3 text-xs">کپی شماره کارت</button></div>
+      </div>
+      <div class="text-center mt-4 text-sm text-slate-300">مبلغ قابل پرداخت: <b id="payAmt" class="text-cyan-300 text-lg">—</b></div>
+      <p id="payNote" class="text-xs text-slate-400 mt-3 text-center"></p>
+    </div>
+
+    <div class="card p-5">
+      <h2 class="font-black text-lg mb-3">۳. بارگذاری رسید</h2>
+      <label class="drop block p-6 text-center">
+        <input id="file" type="file" accept="image/*" class="hidden">
+        <div id="dropText" class="text-slate-400 text-sm">عکس رسید یا اسکرین‌شات پرداخت را اینجا انتخاب کنید</div>
+        <img id="preview" alt="پیش‌نمایش رسید" class="hidden max-h-64 mx-auto rounded-xl mt-2">
+      </label>
+      <div id="err" class="text-red-400 text-sm mt-3 min-h-5"></div>
+      <button id="send" class="b bp w-full mt-2">ثبت رسید و ارسال برای بررسی</button>
+    </div>
+  </div>
+
+  <div id="doneView" class="hidden card p-7 text-center">
+    <div class="text-5xl mb-3">✅</div>
+    <h2 class="font-black text-xl">رسید شما ثبت شد</h2>
+    <p class="text-sm text-slate-400 mt-2">پس از بررسی توسط مدیر، سفارش شما انجام می‌شود. کد پیگیری را نگه دارید:</p>
+    <div id="code" dir="ltr" class="my-4 p-3 rounded-xl bg-white/5 font-mono text-cyan-300 break-all select-all"></div>
+    <button id="copyCode" class="b">کپی کد پیگیری</button>
+  </div>
+
+  <div class="card p-5 mt-4">
+    <h2 class="font-bold mb-3">پیگیری پرداخت</h2>
+    <div class="flex gap-2"><input id="track" class="f" dir="ltr" placeholder="کد پیگیری"><button id="trackBtn" class="b">بررسی</button></div>
+    <div id="trackRes" class="mt-3 text-sm"></div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+import { getFirestore, collection, getDocs, getDoc, addDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+const db = getFirestore(initializeApp({ apiKey: "AIzaSyApkB5Dl8jUEb78xcHCmA18Rf3-1v3NJfY", authDomain: "digistore-adminator.firebaseapp.com", projectId: "digistore-adminator", appId: "1:337216630362:web:f60c68e506a7b60dc2b263" }));
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>'"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[c]));
+const num = s => +String(s).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[^\d]/g, "") || 0;
+const fa = n => Number(n || 0).toLocaleString("fa-IR");
+let receipt = "", prods = [];
+const url = new URLSearchParams(location.search);
+
+try {
+  const s = (await getDoc(doc(db, "settings", "site"))).data() || {};
+  $("cardNo").textContent = (s.cardNumber || "").replace(/\D/g, "").replace(/(\d{4})(?=\d)/g, "$1 ") || "به‌زودی";
+  $("owner").textContent = s.cardOwner ? "به نام " + s.cardOwner : ""; $("bankName").textContent = s.cardBank || "کارت به کارت"; $("payNote").textContent = s.payNote || "";
+} catch (e) { console.warn(e); }
+
+try {
+  prods = (await getDocs(collection(db, "products"))).docs.map(d => d.data()).filter(p => p.active !== false).sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+} catch (e) { console.warn(e); }
+$("product").innerHTML = prods.map((p, i) => `<option value="${i}">${esc(p.name)}${p.price ? " — " + esc(p.price) : ""}</option>`).join("") + `<option value="x">سفارش دیگر / مبلغ دلخواه</option>`;
+const want = url.get("product"); const wi = prods.findIndex(p => p.name === want); if (wi >= 0) $("product").value = wi;
+function sync() {
+  const x = $("product").value === "x"; $("customBox").classList.toggle("hidden", !x);
+  if (!x && prods[$("product").value]?.price) $("amount").value = num(prods[$("product").value].price) || "";
+  if (url.get("amount") && !$("amount").dataset.set) { $("amount").value = num(url.get("amount")); $("amount").dataset.set = 1; }
+  upd();
+}
+const upd = () => $("payAmt").textContent = num($("amount").value) ? fa(num($("amount").value)) + " تومان" : "—";
+$("product").onchange = sync; $("amount").oninput = upd; sync();
+
+$("copy").onclick = () => navigator.clipboard?.writeText($("cardNo").textContent.replace(/\s/g, "")).then(() => $("copy").textContent = "کپی شد ✓");
+$("copyCode").onclick = () => navigator.clipboard?.writeText($("code").textContent).then(() => $("copyCode").textContent = "کپی شد ✓");
+
+async function shrink(file) {
+  const bmp = await createImageBitmap(file), k = Math.min(1, 1100 / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  let q = .8, u; do { u = c.toDataURL("image/jpeg", q); q -= .1; } while (u.length > 700000 && q > .2); return u;
+}
+$("file").onchange = async e => {
+  const f = e.target.files[0]; $("err").textContent = ""; if (!f) return;
+  if (!f.type.startsWith("image/")) { $("err").textContent = "فقط فایل تصویری انتخاب کنید."; return; }
+  try { receipt = await shrink(f); $("preview").src = receipt; $("preview").classList.remove("hidden"); $("dropText").textContent = "برای تغییر رسید دوباره انتخاب کنید"; }
+  catch { receipt = ""; $("err").textContent = "خواندن تصویر ممکن نشد؛ عکس دیگری انتخاب کنید."; }
+};
+
+$("send").onclick = async () => {
+  const x = $("product").value === "x", name = $("name").value.trim(), amount = num($("amount").value), product = x ? $("custom").value.trim() : prods[$("product").value]?.name;
+  const bad = !product ? "محصول یا عنوان سفارش را مشخص کنید." : name.length < 2 ? "نام خود را وارد کنید." : !amount ? "مبلغ را وارد کنید." : !receipt ? "ابتدا عکس رسید را بارگذاری کنید." : "";
+  if (bad) { $("err").textContent = bad; return; }
+  $("err").textContent = ""; $("send").disabled = true; $("send").textContent = "در حال ارسال…";
+  try {
+    const r = await addDoc(collection(db, "payments"), { name, telegram: $("tg").value.trim(), product, amount, receipt, status: "در انتظار بررسی", createdAt: serverTimestamp() });
+    $("code").textContent = r.id; $("formView").classList.add("hidden"); $("doneView").classList.remove("hidden"); scrollTo(0, 0);
+    try { localStorage.setItem("lastPay", r.id); } catch {}
+  } catch (e) { console.error(e); $("err").textContent = "ارسال نشد. اتصال را بررسی کنید و دوباره تلاش کنید."; $("send").disabled = false; $("send").textContent = "ثبت رسید و ارسال برای بررسی"; }
+};
+
+async function track() {
+  const id = $("track").value.trim().replace(/\//g, ""); if (!id) return;
+  $("trackRes").textContent = "در حال بررسی…";
+  try {
+    const s = await getDoc(doc(db, "payments", id));
+    if (!s.exists()) { $("trackRes").innerHTML = `<span class="text-red-400">کدی با این مشخصات پیدا نشد.</span>`; return; }
+    const d = s.data(), c = d.status === "تأیید شده" ? "g" : d.status === "رد شده" ? "r" : "a";
+    $("trackRes").innerHTML = `<div>${esc(d.product)} · ${fa(d.amount)} تومان <span class="pill ${c} mr-2">${esc(d.status)}</span></div>${d.status === "رد شده" && d.adminNote ? `<div class="text-xs text-red-300 mt-2">دلیل: ${esc(d.adminNote)}</div>` : ""}${d.status === "تأیید شده" ? `<div class="text-xs text-emerald-300 mt-2">پرداخت تأیید شد؛ سفارش شما در حال انجام است.</div>` : ""}`;
+  } catch { $("trackRes").innerHTML = `<span class="text-red-400">خطا در بررسی. دوباره تلاش کنید.</span>`; }
+}
+$("trackBtn").onclick = track;
+try { const l = localStorage.getItem("lastPay"); if (l) $("track").value = l; } catch {}
+</script>
+</body>
+</html>
